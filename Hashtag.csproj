@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<OutputType>WinExe</OutputType>
+	<TargetFramework>net11.0-windows</TargetFramework>
+	<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+	<Nullable>enable</Nullable>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	<SignAssembly>False</SignAssembly>
+
+	<PublishAot>true</PublishAot>
+	<OptimizationPreference>Size</OptimizationPreference>
+	<InvariantGlobalization>true</InvariantGlobalization>
+	<UseSystemResourceKeys>true</UseSystemResourceKeys>
+	<StackTraceSupport>false</StackTraceSupport>
+	<EventSourceSupport>false</EventSourceSupport>
+
+	<Version>1.0.0</Version>
+	<FileVersion>1.0.0.0</FileVersion>
+	<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+	<Authors>Nexova</Authors>
+	<Product>Hashtag</Product>
+	<Copyright>Copyright Nexova © 2026</Copyright>
+	<Description>Quick file hashing utility.</Description>
+	<ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+	<ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<PackageReference Include="System.IO.Hashing" Version="11.0.1" />
+  </ItemGroup>
+
+  <Target Name="SignAndPackage" AfterTargets="Publish">
+	<PropertyGroup>
+	  <NativeBinaryPath>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(PublishDir)', '$(AssemblyName).exe'))</NativeBinaryPath>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(SkipSigning)' == 'true'">
+	  <InstallerSigningArgs>/dSkipSigning</InstallerSigningArgs>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(SkipSigning)' != 'true'">
+	  <SignCommand>digicertutil sign /noInput /sha1 d4e07c430ff76db1eb4cacb3d62c38a5a9c02839</SignCommand>
+	  <InstallerSigningArgs>/S&quot;mydigicert=$(SignCommand) $f&quot;</InstallerSigningArgs>
+	</PropertyGroup>
+	<Exec Condition="'$(SkipSigning)' != 'true'" Command="$(SignCommand) &quot;$(NativeBinaryPath)&quot;" />
+	<Exec Condition="'$(Configuration)' == 'Release'" Command="&quot;C:\Program Files (x86)\Inno Setup 6\ISCC.exe&quot; /d&quot;BinaryPath=$(NativeBinaryPath)&quot; /d&quot;ProjectDir=$(ProjectDir)&quot; $(InstallerSigningArgs) &quot;$(ProjectDir)installer.iss&quot;" />
+  </Target>
+
+</Project>
