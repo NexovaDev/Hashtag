@@ -54,3 +54,7 @@ The version number is set by `Version` and `FileVersion` in `Hashtag.csproj`.
 | `FileHasher.cs` | Computes the hashes in parallel |
 | `NativeMethods.cs` | Windows API declarations |
 | `installer.iss` | Inno Setup script |
+
+## License
+
+[MIT](LICENSE)
